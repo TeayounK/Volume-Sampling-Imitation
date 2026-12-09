@@ -23,6 +23,27 @@ def load_cpusmall():
     )
 
 
+def load_abalone():
+    """Load the Abalone regression dataset as pandas objects."""
+    url = "https://archive.ics.uci.edu/ml/machine-learning-databases/abalone/abalone.data"
+    columns = [
+        "sex",
+        "length",
+        "diameter",
+        "height",
+        "whole_weight",
+        "shucked_weight",
+        "viscera_weight",
+        "shell_weight",
+        "rings",
+    ]
+    with urlopen(url, timeout=30) as dataset_file:
+        data = pd.read_csv(dataset_file, header=None, names=columns)
+
+    features = pd.get_dummies(data.drop(columns="rings"), columns=["sex"], dtype=float)
+    return features, data["rings"]
+
+
 def Naive_Leverage_Scores_Sampling(features, sample_size):
     """Naive leverage scores sampling implementation.
 
@@ -101,6 +122,7 @@ if __name__ == "__main__":
     for dataset_name, load_dataset in (
         ("California housing", load_california_housing),
         ("cpusmall", load_cpusmall),
+        ("Abalone", load_abalone),
     ):
         features, target = load_dataset()
         print(f"{dataset_name} features shape: {features.shape}")
@@ -108,6 +130,5 @@ if __name__ == "__main__":
 
         VS_sampled_features = Naive_Volume_Sampling(features.to_numpy(), s=100)
         # LS_sampled_features = Naive_Leverage_Scores_Sampling(features.to_numpy(), sample_size=100)
-
 
 
