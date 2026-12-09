@@ -116,6 +116,90 @@ def Naive_Volume_Sampling(features, s):
 
     return S
 
+def RegVol(X, s, lamb):
+    '''
+    Regularized volume sampling implementation.
+    
+    Parameters
+    ----------
+    X : np.array
+        The input features.
+    s : int
+        The number of samples to select.
+    lamb : float
+        The regularization parameter.
+
+    Returns
+    -------
+    np.array
+        The indices of the sampled features.
+    '''
+    X = np.asarray(X)
+    n, d = X.shape
+
+    Z = X.T @ X + lamb * np.identity(d)
+    Z = np.linalg.inv(Z)
+
+    prob_h = []
+    for i in range(n):
+        prob_h.append(1 - X[i].T @ Z @ X[i])
+
+    prob_h = np.array(prob_h)
+    S = list(range(n))
+
+    while len(S) > s:
+        p = prob_h[S] / np.sum(prob_h[S])
+        i = np.random.choice(S, p=p)
+        S.remove(i)
+        v = Z @ X[i] / np.sqrt(prob_h[i])
+        for j in S:
+            prob_h[j] = prob_h[j] - (X[j].T @ v)**2
+        Z = Z + np.outer(v, v)
+
+    return np.array(S)
+
+def FastRegVol(X, s, lamb):
+    '''
+    Fast regularized volume sampling implementation.
+    
+    Parameters
+    ----------
+    X : np.array
+        The input features.
+    s : int
+        The number of samples to select.
+    lamb : float
+        The regularization parameter.
+
+    Returns
+    -------
+    np.array
+        The indices of the sampled features.
+    '''
+    X = np.asarray(X)
+    n, d = X.shape
+
+    Z = X.T @ X + lamb * np.identity(d)
+    Z = np.linalg.inv(Z)
+
+    S = list(range(n))
+
+    while len(S) > max(s, 2*d):
+        while True:
+            i = np.random.choice(S)
+            h_i = 1 - X[i].T @ Z @ X[i]
+            A = np.random.binomial(1, np.clip(h_i, 0, 1))
+            if A == 1:
+                break
+
+        S.remove(i)
+        v = Z @ X[i] / np.sqrt(h_i)
+        Z = Z + np.outer(v, v)
+    if s < 2*d:
+        indices = RegVol(X[S], s, lamb)
+        S = [S[i] for i in indices]
+
+    return np.array(S)
 
 
 if __name__ == "__main__":
