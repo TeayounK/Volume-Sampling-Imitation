@@ -71,3 +71,5 @@ regularization parameter used by the regularized methods. The script's main
 block runs each runtime comparison five times, then runs the loss comparisons
 for 20 trials on each dataset. It prints a median-runtime table and opens a
 plot comparing the average regression losses (with standard-error bands).
+
+Finally, the specific experiment and reconstruction of the experiment from the paper, including all the visualizations can be found in "Math_510_project_simulation.ipynb"
